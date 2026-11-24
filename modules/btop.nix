@@ -1,5 +1,4 @@
-{ config, ... }:
-let
+{config, ...}: let
   p = config.theme.palette;
   grad = name: a: b: c: ''
     theme[${name}_start]="${a}"
@@ -7,8 +6,12 @@ let
     theme[${name}_end]="${c}"
   '';
 in {
-  flake.modules.homeManager.tui = { pkgs, dotfile, ... }: {
-    home.packages = [ pkgs.btop ];
+  flake.modules.homeManager.tui = {
+    pkgs,
+    dotfile,
+    ...
+  }: {
+    home.packages = [pkgs.btop];
 
     # File-level link (not the whole dir) so the generated theme can live in btop/themes.
     # In your live btop.conf set:  color_theme = "punkshell"

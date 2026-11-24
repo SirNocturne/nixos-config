@@ -1,12 +1,11 @@
-{ config, ... }:
-let
+{config, ...}: let
   p = config.theme.palette;
 in {
-  flake.modules.nixos.desktop = { pkgs, ... }: {
-    environment.systemPackages = [ pkgs.kitty ];
+  flake.modules.nixos.desktop = {pkgs, ...}: {
+    environment.systemPackages = [pkgs.kitty];
   };
 
-  flake.modules.homeManager.desktop = { dotfile, ... }: {
+  flake.modules.homeManager.desktop = {dotfile, ...}: {
     xdg.configFile."kitty".source = dotfile "kitty";
 
     # Generated from theme.palette. Include it from your live kitty.conf:

@@ -1,9 +1,12 @@
-{ config, ... }:
-let
+{config, ...}: let
   p = config.theme.palette;
 in {
-  flake.modules.homeManager.tui = { pkgs, dotfile, ... }: {
-    home.packages = [ pkgs.cava ];
+  flake.modules.homeManager.tui = {
+    pkgs,
+    dotfile,
+    ...
+  }: {
+    home.packages = [pkgs.cava];
     xdg.configFile."cava".source = dotfile "cava";
 
     # cava has no include mechanism: paste this into the [color] section of your config.

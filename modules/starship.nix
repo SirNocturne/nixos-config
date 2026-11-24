@@ -1,11 +1,19 @@
-{ config, inputs, lib, ... }:
-let
+{
+  config,
+  inputs,
+  lib,
+  ...
+}: let
   p = config.theme.palette;
   paletteLines = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (name: value: "${name} = \"${value}\"") p
   );
 in {
-  flake.modules.homeManager.shell = { pkgs, dotfile, ... }: {
+  flake.modules.homeManager.shell = {
+    pkgs,
+    dotfile,
+    ...
+  }: {
     home.packages = [
       inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.starship
     ];
