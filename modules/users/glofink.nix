@@ -1,12 +1,16 @@
 {config, ...}: {
-  flake.modules.nixos.glofink = {
+  flake.modules.nixos.glofink = {pkgs, ...}: {
+    programs.zsh.enable = true;
+
     users.users.glofink = {
       isNormalUser = true;
       description = "Gregory";
       extraGroups = ["networkmanager" "wheel"];
+      shell = pkgs.zsh;
     };
 
     home-manager.users.glofink.imports = with config.flake.modules.homeManager; [
+      core
       glofink
       git
       shell
