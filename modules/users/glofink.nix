@@ -18,7 +18,7 @@
     ];
   };
 
-  flake.modules.homeManager.glofink = {pkgs, ...}: {
+  flake.modules.homeManager.glofink = {
     home.username = "glofink";
     home.homeDirectory = "/home/glofink";
     home.stateVersion = "26.05";
