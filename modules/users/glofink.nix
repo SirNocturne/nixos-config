@@ -2,7 +2,7 @@
   flake.modules.nixos.glofink = {
     users.users.glofink = {
       isNormalUser = true;
-      descripton = "Gregory";
+      description = "Gregory";
       extraGroups = ["networkmanager" "wheel"];
     };
 
