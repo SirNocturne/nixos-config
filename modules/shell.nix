@@ -1,9 +1,9 @@
 {
-  flake.modules.nixos.base = { pkgs, ... }: {
-    environment.systemPackages = [ pkgs.zsh ];
+  flake.modules.nixos.core = {pkgs, ...}: {
+    environment.systemPackages = [pkgs.zsh];
   };
 
-  flake.modules.homeManager.shell = { dotfile, ... }: {
+  flake.modules.homeManager.shell = {dotfile, ...}: {
     programs.bash = {
       enable = true;
       shellAliases.btw = "echo I use nixos btw";
