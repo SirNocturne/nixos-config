@@ -6,14 +6,21 @@
       extraGroups = ["networkmanager" "wheel"];
     };
 
-    home-manager.users.glofink.imports = [config.flake.modules.homeManager.glofink];
+    home-manager.users.glofink.imports = with config.flake.modules.homeManager; [
+      glofink
+      git
+      shell
+      desktop
+    ];
   };
 
   flake.modules.homeManager.glofink = {pkgs, ...}: {
-    home.packages = [
-      pkgs.tree
-    ];
+    home.username = "glofink";
+    home.homeDirectory = "/home/glofink";
+    home.stateVersion = "26.05";
+  };
 
+  flake.modules.homeManager.git = {
     programs.git = {
       enable = true;
       settings = {
@@ -22,13 +29,15 @@
         init.defaultBranch = "main";
       };
     };
+  };
 
-    programs.bash = {
-      enable = true;
-    };
+  flake.modules.homeManager.shell = {
+    programs.bash.enable = true;
+  };
 
-    home.username = "glofink";
-    home.homeDirectory = "/home/glofink";
-    home.stateVersion = "26.05";
+  flake.modules.homeManager.desktop = {pkgs, ...}: {
+    home.packages = [
+      pkgs.tree
+    ];
   };
 }
