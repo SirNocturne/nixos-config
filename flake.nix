@@ -14,7 +14,7 @@
     import-tree.url = "github:vic/import-tree";
 
     nvim = {
-      url = "github:SirNocture/neovim-nvf";
+      url = "github:SirNocturne/neovim-nvf";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 

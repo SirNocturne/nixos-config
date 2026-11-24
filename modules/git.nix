@@ -2,10 +2,10 @@
   flake.modules.homeManager.dev = {
     programs.git = {
       enable = true;
-      userName = "Sir Nocturne";
-      userEmail = "SirNocturne@gmail.com";
+      settings = {
+        user.name = "Sir Nocturne";
+        user.email = "sirnocturne@gmail.com";
 
-      extraConfig = {
         init.defaultBranch = "main";
         core.editor = "nvim";
       };
