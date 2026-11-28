@@ -1,30 +1,32 @@
-{config, ...}: let
+{ config, ... }:
+let
   p = config.theme.palette;
-in {
-  flake.modules.nixos.desktop = {pkgs, ...}: {
-    environment.systemPackages = [pkgs.kitty];
+in
+{
+  flake.modules.nixos.system = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.kitty ];
   };
 
-  flake.modules.homeManager.desktop = {dotfile, ...}: {
+  flake.modules.homeManager.system = { dotfile, ... }: {
     xdg.configFile."kitty".source = dotfile "kitty";
 
     # Generated from theme.palette. Include it from your live kitty.conf:
     #   include ${HOME}/.config/theme/kitty.conf
     xdg.configFile."theme/kitty.conf".text = ''
       foreground              ${p.fg}
-      background              ${p.bg}
-      selection_foreground    ${p.bg}
+      background              ${p.frame}
+      selection_foreground    ${p.frame}
       selection_background    ${p.primary}
       cursor                  ${p.secondary}
-      cursor_text_color       ${p.bg}
+      cursor_text_color       ${p.frame}
       url_color               ${p.secondary}
 
       active_border_color     ${p.primary}
       inactive_border_color   ${p.border}
       bell_border_color       ${p.accent}
 
-      tab_bar_background      ${p.bg}
-      active_tab_foreground   ${p.bg}
+      tab_bar_background      ${p.frame}
+      active_tab_foreground   ${p.frame}
       active_tab_background   ${p.accent}
       inactive_tab_foreground ${p.fgDim}
       inactive_tab_background ${p.surface}

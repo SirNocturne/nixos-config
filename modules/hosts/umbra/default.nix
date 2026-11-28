@@ -7,17 +7,14 @@
   config,
   inputs,
   ...
-}: {
+}:
+{
   flake.nixosConfigurations.umbra = inputs.nixpkgs.lib.nixosSystem {
     modules = with config.flake.modules.nixos; [
       core
-      nvidia
-      systemd-boot
-      luks
-      networking
+      system
       ssh
       glofink
-      desktop
       home-manager
       neovim
       # umbra's own disks and drivers. import-tree loads every file in

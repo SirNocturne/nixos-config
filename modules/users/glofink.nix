@@ -1,11 +1,14 @@
-{config, ...}: {
-  flake.modules.nixos.glofink = {pkgs, ...}: {
+{ config, ... }: {
+  flake.modules.nixos.glofink = { pkgs, ... }: {
     programs.zsh.enable = true;
 
     users.users.glofink = {
       isNormalUser = true;
       description = "Gregory";
-      extraGroups = ["networkmanager" "wheel"];
+      extraGroups = [
+        "networkmanager"
+        "wheel"
+      ];
       shell = pkgs.zsh;
     };
 
@@ -14,7 +17,7 @@
       glofink
       git
       shell
-      desktop
+      system
     ];
   };
 
@@ -39,7 +42,7 @@
     programs.bash.enable = true;
   };
 
-  flake.modules.homeManager.desktop = {pkgs, ...}: {
+  flake.modules.homeManager.system = { pkgs, ... }: {
     home.packages = [
       pkgs.tree
     ];

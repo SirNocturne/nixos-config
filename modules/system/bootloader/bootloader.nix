@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.systemd-boot = {
+  flake.modules.nixos.bootloader = {
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
   };

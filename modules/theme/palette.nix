@@ -1,16 +1,19 @@
 # Central theme palette. Every colour used by punkshell, kitty, btop, ... is
 # derived from these options. Edit values here (or override them from any other
 # module, e.g. `theme.palette.primary = "#ff0044";`), then rebuild.
-{lib, ...}: let
-  colour = default:
+{ lib, ... }:
+let
+  colour =
+    default:
     lib.mkOption {
       type = lib.types.strMatching "#[0-9a-fA-F]{6}";
       inherit default;
     };
-in {
+in
+{
   options.theme.palette = {
     # surfaces
-    bg = colour "#080002";
+    frame = colour "#080002";
     surface = colour "#14040a";
     surfaceHi = colour "#240812";
     border = colour "#4a1226";
@@ -32,5 +35,17 @@ in {
     ok = colour "#39ff88";
     warn = colour "#ff9e00";
     error = colour "#ff3b3b";
+
+    ansi = lib.mapAttrs (_: colour) {
+      white = "#d6c1c5";
+      brightBlack = "#7d5d65";
+      brightRed = "#ff6b81";
+      brightGreen = "#7bffb4";
+      brightYellow = "#fff77a";
+      brightBlue = "#8aa9ff";
+      brightMagenta = "#d6a0ff";
+      brightCyan = "#7df9ff";
+      brightWhite = "#f5e6e8";
+    };
   };
 }
