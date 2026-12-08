@@ -6,16 +6,12 @@
 let
   p = config.theme.palette;
 
-  flatPalette =
-    (removeAttrs p [ "ansi" ])
-    // (lib.mapAttrs' (name: value: lib.nameValuePair "ansi_${name}" value) p.ansi);
-
   luaEntries = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: value: "  ${name} = \"${value}\",") flatPalette
+    lib.mapAttrsToList (name: value: "  ${name} = \"${value}\",") p
   );
 in
 {
-  flake.modules.nixos.system = { pkgs, ... }: {
+  flake.modules.nixos.hyprland = { pkgs, ... }: {
     programs.hyprland = {
       enable = true;
       xwayland.enable = true;
@@ -24,7 +20,7 @@ in
     environment.systemPackages = [ pkgs.hyprpaper ];
   };
 
-  flake.modules.homeManager.system =
+  flake.modules.homeManager.hyprland =
     {
       pkgs,
       dotfile,

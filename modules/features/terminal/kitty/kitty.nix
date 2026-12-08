@@ -1,52 +1,53 @@
 { config, ... }:
 let
   p = config.theme.palette;
+  c = name: "#${p.${name}}";
 in
 {
-  flake.modules.nixos.system = { pkgs, ... }: {
+  flake.modules.nixos.kitty = { pkgs, ... }: {
     environment.systemPackages = [ pkgs.kitty ];
   };
 
-  flake.modules.homeManager.system = { dotfile, ... }: {
+  flake.modules.homeManager.kitty = { dotfile, ... }: {
     xdg.configFile."kitty".source = dotfile "kitty";
 
     # Generated from theme.palette. Include it from your live kitty.conf:
     #   include ${HOME}/.config/theme/kitty.conf
     xdg.configFile."theme/kitty.conf".text = ''
-      foreground              ${p.fg}
-      background              ${p.frame}
-      selection_foreground    ${p.frame}
-      selection_background    ${p.primary}
-      cursor                  ${p.secondary}
-      cursor_text_color       ${p.frame}
-      url_color               ${p.secondary}
+      foreground              ${c "code"}
+      background              ${c "void"}
+      selection_foreground    ${c "void"}
+      selection_background    ${c "signal"}
+      cursor                  ${c "cyan"}
+      cursor_text_color       ${c "void"}
+      url_color               ${c "cyan"}
 
-      active_border_color     ${p.primary}
-      inactive_border_color   ${p.border}
-      bell_border_color       ${p.accent}
+      active_border_color     ${c "signal"}
+      inactive_border_color   ${c "line"}
+      bell_border_color       ${c "amber"}
 
-      tab_bar_background      ${p.frame}
-      active_tab_foreground   ${p.frame}
-      active_tab_background   ${p.accent}
-      inactive_tab_foreground ${p.fgDim}
-      inactive_tab_background ${p.surface}
+      tab_bar_background      ${c "void"}
+      active_tab_foreground   ${c "void"}
+      active_tab_background   ${c "signal"}
+      inactive_tab_foreground ${c "dim"}
+      inactive_tab_background ${c "surface"}
 
-      color0  ${p.surface}
-      color8  ${p.border}
-      color1  ${p.error}
-      color9  ${p.primary}
-      color2  ${p.ok}
-      color10 ${p.ok}
-      color3  ${p.warn}
-      color11 ${p.accent}
-      color4  ${p.info}
-      color12 ${p.info}
-      color5  ${p.magenta}
-      color13 ${p.magenta}
-      color6  ${p.secondaryDim}
-      color14 ${p.secondary}
-      color7  ${p.fgDim}
-      color15 ${p.fg}
+      color0  ${c "raised"}
+      color8  ${c "faint"}
+      color1  ${c "signalHot"}
+      color9  ${c "signal"}
+      color2  ${c "green"}
+      color10 ${c "green"}
+      color3  ${c "orange"}
+      color11 ${c "amber"}
+      color4  ${c "blue"}
+      color12 ${c "blue"}
+      color5  ${c "magenta"}
+      color13 ${c "magenta"}
+      color6  ${c "cyanDim"}
+      color14 ${c "cyan"}
+      color7  ${c "dim"}
+      color15 ${c "ink"}
     '';
   };
 }

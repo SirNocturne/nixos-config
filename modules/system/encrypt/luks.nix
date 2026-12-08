@@ -1,7 +1,7 @@
 # Import only on hosts whose root is on LUKS. The mapping name ("cryptroot")
 # must match the host's `/` device (/dev/mapper/cryptroot).
 {
-  flake.modules.nixos.encrypt = { lib, ... }: {
+  flake.modules.nixos.luks = { lib, ... }: {
     boot.initrd.kernelModules = [
       "dm-snapshot"
       "cryptd"
