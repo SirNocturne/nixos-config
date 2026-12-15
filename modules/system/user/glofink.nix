@@ -1,3 +1,9 @@
+# The only file that names this person: the account, and which home-manager aspects
+# this person gets. Another account lists its own.
+{ config, ... }:
+let
+  hm = config.flake.modules.homeManager;
+in
 {
   accounts.glofink = {
     description = "Gregory";
@@ -7,6 +13,15 @@
     git = {
       name = "Sir Nocturne";
       email = "sirnocturne@gmail.com";
+    };
+    home = {
+      imports = with hm; [
+        terminal
+        tui
+        desktop
+        dev
+      ];
+      fastfetch.greeter = true;
     };
   };
 }

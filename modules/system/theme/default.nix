@@ -65,7 +65,9 @@ in
 
   # Specialised: Hyprland is configured by hand, with colours from the tokens. (Targets
   # for programs live on the home-manager side; bundles attach this to every user.)
+  # Specialised: these are themed from the tokens by hand, not by Stylix.
   config.flake.modules.homeManager.theme = {
     stylix.targets.hyprland.enable = false;
+    stylix.targets.starship.enable = false;
   };
 }

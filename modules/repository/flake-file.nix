@@ -4,13 +4,12 @@
 { inputs, config, ... }: {
   imports = [ inputs.flake-file.flakeModules.dendritic ];
 
-  flake-file.inputs = {
-    flake-file.url = "github:denful/flake-file";
-  };
-
   flake-file = {
     description = "Dendritic NixOS config";
-    inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-${config.nixosVersion}";
+    inputs = {
+      flake-file.url = "github:denful/flake-file";
+      nixpkgs.url = "github:NixOS/nixpkgs/nixos-${config.nixosVersion}";
+    };
     formatter = pkgs: pkgs.alejandra;
   };
 }

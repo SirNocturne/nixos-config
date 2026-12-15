@@ -1,15 +1,12 @@
-{ self, ... }:
-
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.system = {
-    imports = with self.modules.nixos; [
-      audio
-      bootloader
-      encrypt
-      graphics
-      login
-      network
-      nh
-    ];
-  };
+  flake.modules.nixos.system.imports = with nixos; [
+    core
+    networking
+    home-manager
+    nh
+  ];
 }

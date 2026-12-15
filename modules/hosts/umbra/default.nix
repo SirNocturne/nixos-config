@@ -3,27 +3,42 @@
 # modules/hosts/
 #
 # Switch to it: sudo nixos-rebuild switch --flake .#umbra
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
   hosts.umbra = {
     system = "x86_64-linux";
-    bundles = [
-      "workstation"
-      "user"
-      "systemd-boot"
-      "luks"
-      "graphics"
-    ];
     module = {
-      imports = [ ./_hardware-configuration.nix ];
-      system.stateVersion = "26.05";
-      home-manager.sharedModules = [
-        {
-          neticus = {
-            primaryOutput = "DP-2";
-            outputs.DP-2.bar = true;
-          };
-        }
+      imports = with nixos; [
+        workstation
+        user
+        systemd-boot
+        luks
+        graphics
+        ./_hardware-configuration.nix
       ];
+
+      graphics.vendors = [ "nvidia" ];
+      system.stateVersion = "26.05";
+
+      display.monitors = {
+        DP-1 = {
+          mode = "2560x1440@144";
+          position = "-1440x-565";
+          transform = 1;
+          wallpapers = "secondary";
+        };
+        DP-2 = {
+          mode = "3840x2160@144";
+          position = "0x0";
+          scale = 1.5;
+          primary = true;
+          bar = true;
+          wallpapers = "primary";
+        };
+      };
     };
   };
 }

@@ -1,6 +1,7 @@
 { config, lib, ... }:
 let
   accounts = config.accounts;
+  homeAspects = config.flake.modules.homeManager;
 in
 {
   options.accounts = lib.mkOption {
@@ -91,7 +92,11 @@ in
       home-manager.users = lib.mapAttrs' (
         _: account:
         lib.nameValuePair account.username {
-          imports = [ account.home ];
+          # dotfiles is plumbing every account's home needs; the rest is the account's choice.
+          imports = [
+            homeAspects.dotfiles
+            account.home
+          ];
           home = {
             inherit (account) username;
             homeDirectory = "/home/${account.username}";
