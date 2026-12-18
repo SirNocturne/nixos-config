@@ -6,40 +6,15 @@
   config,
   lib,
   self,
+  colour,
   ...
 }:
 let
   p = config.theme.palette;
-
-  # `hue` mixed with the background: the dark tint a segment is drawn on.
-  channel = hex: i: lib.fromHexString (builtins.substring (2 * i) 2 hex);
-  pad = s: if builtins.stringLength s == 1 then "0${s}" else s;
-  tint =
-    hue: amount:
-    "#"
-    +
-      lib.concatMapStrings
-        (
-          i:
-          pad (
-            lib.toLower (
-              lib.toHexString (
-                builtins.floor (channel p.void i + (channel hue i - channel p.void i) * amount + 0.5)
-              )
-            )
-          )
-        )
-        [
-          0
-          1
-          2
-        ];
-  hash = hex: "#${hex}";
-  shades = hue: {
-    "0" = hash hue;
-    "2" = tint hue 0.2;
+  shades = prefix: hue: {
+    "${prefix}0" = colour.hash hue;
+    "${prefix}2" = colour.tint hue 0.2;
   };
-  named = prefix: hue: lib.mapAttrs' (n: v: lib.nameValuePair "${prefix}${n}" v) (shades hue);
 in
 {
   flake.modules.homeManager.starship =
@@ -53,18 +28,18 @@ in
         settings = (removeAttrs layout [ "palettes" ]) // {
           palette = "neticus";
           palettes.neticus = {
-            no0 = hash p.void;
-            no1 = hash p.surface;
+            no0 = colour.hash p.void;
+            no1 = colour.hash p.surface;
           }
-          // named "re" p.signal
-          // named "gr" p.green
-          // named "ye" p.amber
-          // named "bl" p.blue
-          // named "pu" p.magenta
-          // named "cy" p.cyan
-          // named "wh" p.muted
-          // named "me" p.faint
-          // named "or" p.orange;
+          // shades "re" p.signal
+          // shades "gr" p.green
+          // shades "ye" p.amber
+          // shades "bl" p.blue
+          // shades "pu" p.magenta
+          // shades "cy" p.cyan
+          // shades "wh" p.muted
+          // shades "me" p.faint
+          // shades "or" p.orange;
         };
       };
     };

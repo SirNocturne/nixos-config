@@ -23,7 +23,7 @@ hl.config({
   },
   decoration = {
     rounding = g.windows.rounding,
-    rounding_power = 1.0,
+    rounding_power = g.windows.roundingPower or 1.0, -- 1.0 cuts the corner diagonally: a chamfer
     active_opacity = 1,
     inactive_opacity = 1,
     blur = {

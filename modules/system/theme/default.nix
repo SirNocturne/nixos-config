@@ -31,19 +31,20 @@ in
   config.flake.modules.nixos.theme = { pkgs, ... }: {
     imports = [ inputs.stylix.nixosModules.stylix ];
 
+    # Doto and Chakra Petch, for the shell, without making either the system's sans-serif.
+    fonts.packages = [ (neticus.fonts pkgs) ];
+
     stylix = {
       enable = true;
       polarity = "dark";
       base16Scheme = neticus.mkBase16 { palette = config.theme.palette; };
 
+      # Only the monospace face is Stylix's choice. The sans-serif stays the system default
+      # (Firefox and GTK apps use it); Chakra Petch and Doto are the shell's, installed below.
       fonts = {
         monospace = {
           package = pkgs.nerd-fonts.jetbrains-mono;
           name = neticus.tokens.fonts.mono;
-        };
-        sansSerif = {
-          package = neticus.fonts pkgs;
-          name = neticus.tokens.fonts.sans;
         };
         sizes = {
           terminal = 11;
@@ -69,5 +70,6 @@ in
   config.flake.modules.homeManager.theme = {
     stylix.targets.hyprland.enable = false;
     stylix.targets.starship.enable = false;
+    stylix.targets.btop.enable = false;
   };
 }
