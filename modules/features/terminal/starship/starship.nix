@@ -4,7 +4,6 @@
 # generated, and Stylix's own starship target stays off (see system/theme).
 {
   config,
-  lib,
   self,
   colour,
   ...
@@ -18,9 +17,8 @@ let
 in
 {
   flake.modules.homeManager.starship =
-    { ... }:
     let
-      layout = builtins.fromTOML (builtins.readFile "${self}/config/starship/starship.toml");
+      layout = fromTOML (builtins.readFile "${self}/config/starship/starship.toml");
     in
     {
       programs.starship = {

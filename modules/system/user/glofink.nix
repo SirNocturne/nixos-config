@@ -14,7 +14,7 @@ in
       name = "Sir Nocturne";
       email = "sirnocturne@gmail.com";
     };
-    home = {
+    home = { config, ... }: {
       imports = with hm; [
         terminal
         tui
@@ -22,6 +22,8 @@ in
         dev
       ];
       fastfetch.greeter = true;
+
+      neticus.liveSource = "${config.home.homeDirectory}/projects/neticus-shell/shell";
     };
   };
 }
