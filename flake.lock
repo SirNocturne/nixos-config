@@ -358,11 +358,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797560863,
-        "narHash": "sha256-Mq6KJxKHYjMGPLKe7rL9GaGMuu5qShxwQIpHxdf9v/s=",
+        "lastModified": 1797905655,
+        "narHash": "sha256-eCQDBQni9g0+Eys7tiqwDKpJRyDmZ0TlVQ9tKcxpXuM=",
         "owner": "SirNocturne",
         "repo": "neticus-shell",
-        "rev": "f7eed6ee5b3addad08d641b5812dab61dc3d0b96",
+        "rev": "7e0e5229e2904f20fbed426b89dc4be0b0cdd63b",
         "type": "github"
       },
       "original": {
@@ -420,11 +420,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797719385,
-        "narHash": "sha256-UgwRsfGoNoMjKFOyAY/xWPsF2XcxUUAt54h///W4ceU=",
+        "lastModified": 1797808816,
+        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "278fc0985ac9e8660f513971a9192699f0b63dd1",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
         "type": "github"
       },
       "original": {
