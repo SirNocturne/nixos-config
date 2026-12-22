@@ -490,11 +490,11 @@
         "nvf": "nvf"
       },
       "locked": {
-        "lastModified": 1795512407,
-        "narHash": "sha256-MYZRmzsrQ/XaEL3TliRPEiSecZbfaLkEwpnlJyh3JMA=",
+        "lastModified": 1797915174,
+        "narHash": "sha256-lBrfbgytWrlHy38BW7+7tVAdfFQ8UEPz0EldwpCaPWk=",
         "owner": "SirNocturne",
         "repo": "neovim-nvf",
-        "rev": "61eb65b2c625e4daec2b88ea13e8b9223411f54b",
+        "rev": "0d99304532f51e03c236e941e6d86ca9b4dd15c1",
         "type": "github"
       },
       "original": {
