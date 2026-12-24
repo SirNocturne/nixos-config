@@ -147,31 +147,89 @@ in
           ecosystem = { no_update_news = true, no_donation_nag = true },
         })
 
-        hl.on("hyprland.start", function()
-          local connected = hl.get_monitors()
-          local main = connected[1] and connected[1].name
-          for _, m in ipairs(connected) do
-            if m.name == ${q (if primary != null then primary.output else "")} then
-              main = m.name
-            end
-          end
+        -- Monitors come up one at a time, and "hyprland.start" fires with the first one. So
+        -- wait for the primary before showing the form, and add rain as screens appear.
+        local primary = ${q (if primary != null then primary.output else "")}
+        local started, main, form = false, nil, nil
+        local raining = {}
 
-          for _, m in ipairs(connected) do
-            if m.name ~= main then
-              local class = "greeter-rain-" .. m.name
-              hl.window_rule({
-                match = { class = "^" .. class .. "$" },
-                monitor = m.name,
-                fullscreen = true,
-                no_focus = true,
-                no_initial_focus = true,
-              })
-              hl.exec_cmd("${kitty} --class " .. class .. " ${rainCommand}")
-            end
+        local function rain(name)
+          if name == main or raining[name] then
+            return
           end
+          raining[name] = true
+          local class = "greeter-rain-" .. name
+          hl.window_rule({
+            match = { class = "^" .. class .. "$" },
+            monitor = name,
+            fullscreen = true,
+            no_focus = true,
+            no_initial_focus = true,
+          })
+          hl.exec_cmd("${kitty} --class " .. class .. " ${rainCommand}")
+        end
 
-          hl.window_rule({ match = { class = "^greeter-form$" }, monitor = main, fullscreen = true })
+        local function focus_form()
+          if form then
+            hl.dispatch(hl.dsp.focus({ window = form }))
+          end
+        end
+
+        local function show_form(name)
+          main = name
+          hl.window_rule({
+            match = { class = "^greeter-form$" },
+            monitor = name,
+            fullscreen = true,
+            stay_focused = true,
+          })
           hl.exec_cmd("${form}")
+        end
+
+        local function sync()
+          if not started then
+            return
+          end
+          local monitors = hl.get_monitors()
+          if not main then
+            for _, m in ipairs(monitors) do
+              if primary == "" or m.name == primary then
+                show_form(m.name)
+                break
+              end
+            end
+          end
+          if main then
+            for _, m in ipairs(monitors) do
+              rain(m.name)
+            end
+          end
+          focus_form()
+        end
+
+        hl.on("window.open", function(w)
+          if w.class == "greeter-form" then
+            form = w
+            focus_form()
+          end
+        end)
+
+        -- A short delay lets a new monitor finish being set up.
+        hl.on("monitor.added", function()
+          hl.timer(sync, { timeout = 200, type = "oneshot" })
+        end)
+
+        hl.on("hyprland.start", function()
+          started = true
+          sync()
+          -- The primary is unplugged or off: don't leave the machine without a login.
+          hl.timer(function()
+            local first = hl.get_monitors()[1]
+            if not main and first then
+              show_form(first.name)
+              sync()
+            end
+          end, { timeout = 5000, type = "oneshot" })
         end)
       '';
     in
