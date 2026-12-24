@@ -1,8 +1,11 @@
 # Login: greetd running tuigreet, with matrix rain in the Neticus colours.
 #
-# A bare console can't place, scale or rotate monitors one by one, so the greeter runs in a
-# throwaway Hyprland session: the form in a fullscreen kitty on the primary monitor
-# (display.monitors), rain on every other one. It exits once you have logged in.
+# A bare console can't draw on, scale or rotate monitors one by one (tuigreet's `outputs`
+# setting only sizes it to one of them), so the greeter runs in a throwaway Sway session:
+# the form in a fullscreen kitty on the primary monitor (display.monitors), rain on every
+# other one. It exits once you have logged in.
+#
+# The form takes vim motions: Esc for normal mode, i/a/I/A to type again.
 #
 # If the greeter ever fails, Ctrl+Alt+F2 gives a console.
 { config, ... }:
@@ -61,12 +64,12 @@ in
           border = p.signalDim;
           title = p.signal;
           greet = p.signal;
-          time = p.cyan;
+          time = p.signalHot;
           text = p.dim;
           prompt = p.muted;
           input = p.ink;
           action = p.muted;
-          button = p.cyan;
+          button = p.signal;
         };
         background = {
           kind = "matrix";
@@ -79,8 +82,13 @@ in
         };
       };
 
+      # Upstream colours the clock's whole row, which tints the rain behind it.
+      tuigreetPackage = pkgs.tuigreet.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./_clock-colour.patch ];
+      });
+
       tuigreet = lib.escapeShellArgs [
-        (lib.getExe pkgs.tuigreet)
+        (lib.getExe tuigreetPackage)
         "--config"
         tuigreetConfig
         "--sessions"
@@ -105,15 +113,33 @@ in
         confirm_os_window_close 0
         enable_audio_bell no
         linux_display_server wayland
-        # No keyboard shortcuts: nothing on the login screen should open another window.
+        # No default shortcuts: nothing on the login screen should open another window.
         clear_all_shortcuts yes
+
+        # Vim motions, as kitty keyboard modes. Typing is the default; Esc enters normal mode.
+        map --new-mode normal --on-unknown ignore escape
+        map --mode normal i pop_keyboard_mode
+        map --mode normal a combine : send_key right : pop_keyboard_mode
+        map --mode normal shift+i combine : send_key ctrl+a : pop_keyboard_mode
+        map --mode normal shift+a combine : send_key ctrl+e : pop_keyboard_mode
+        map --mode normal h send_key left
+        map --mode normal j send_key down
+        map --mode normal k send_key up
+        map --mode normal l send_key right
+        map --mode normal 0 send_key ctrl+a
+        map --mode normal shift+4 send_key ctrl+e
+        map --mode normal x send_key delete
+        map --mode normal d>d send_key ctrl+u
+        # Submitting moves to the next field, ready to type.
+        map --mode normal enter combine : send_key enter : pop_keyboard_mode
+        # A second Esc goes through to tuigreet: close a menu, or reset.
+        map --mode normal escape send_key escape
+        map --mode normal tab send_key tab
+        map --mode normal f3 send_key f3
+        map --mode normal f4 send_key f4
+        map --mode normal f12 send_key f12
       '';
       kitty = "${lib.getExe pkgs.kitty} --config ${kittyConfig}";
-
-      form = pkgs.writeShellScript "greeter-form" ''
-        ${kitty} --class greeter-form ${tuigreet}
-        ${lib.getExe' config.programs.hyprland.package "hyprctl"} dispatch 'hl.dsp.exit()'
-      '';
 
       rainCommand = lib.concatStringsSep " " [
         (lib.getExe pkgs.python3)
@@ -123,129 +149,93 @@ in
         rain.dim
       ];
 
-      hyprlandConfig = pkgs.writeText "greeter-hyprland.lua" ''
-        -- Anything not listed in display.monitors, then the ones that are.
-        hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
-        ${config.display.hyprlandLua}
-        hl.config({
-          general = { border_size = 0, gaps_in = 0, gaps_out = 0 },
-          animations = { enabled = false },
-          cursor = { inactive_timeout = 3${
-            lib.optionalString (primary != null) ", default_monitor = ${q primary.output}"
-          } },
-          input = {
-            kb_layout = ${q config.services.xserver.xkb.layout},
-            kb_variant = ${q config.services.xserver.xkb.variant},
-            kb_options = ${q config.services.xserver.xkb.options},
-          },
-          misc = {
-            disable_hyprland_logo = true,
-            disable_splash_rendering = true,
-            force_default_wallpaper = 0,
-            background_color = "rgb(${p.void})",
-          },
-          ecosystem = { no_update_news = true, no_donation_nag = true },
-        })
+      swaymsg = lib.getExe' pkgs.sway "swaymsg";
 
-        -- Monitors come up one at a time, and "hyprland.start" fires with the first one. So
-        -- wait for the primary before showing the form, and add rain as screens appear.
-        local primary = ${q (if primary != null then primary.output else "")}
-        local started, main, form = false, nil, nil
-        local raining = {}
+      # Sway finds every monitor before it runs this, so there is nothing to wait for.
+      start = pkgs.writeShellScript "greeter-start" ''
+        outputs=$(${swaymsg} -t get_outputs -r | ${lib.getExe pkgs.jq} -r '.[] | select(.active) | .name')
+        main=${lib.escapeShellArg (if primary != null then primary.output else "")}
+        # The primary is unplugged or off: don't leave the machine without a login.
+        ${lib.getExe pkgs.gnugrep} -qxF -- "$main" <<<"$outputs" || main=''${outputs%%$'\n'*}
 
-        local function rain(name)
-          if name == main or raining[name] then
-            return
-          end
-          raining[name] = true
-          local class = "greeter-rain-" .. name
-          hl.window_rule({
-            match = { class = "^" .. class .. "$" },
-            monitor = name,
-            fullscreen = true,
-            no_focus = true,
-            no_initial_focus = true,
-          })
-          hl.exec_cmd("${kitty} --class " .. class .. " ${rainCommand}")
-        end
+        for output in $outputs; do
+          [ "$output" = "$main" ] && continue
+          ${swaymsg} "for_window [app_id=\"^greeter-rain-$output\$\"] move container to output $output, fullscreen enable"
+          ${kitty} --class "greeter-rain-$output" ${rainCommand} &
+        done
 
-        local function focus_form()
-          if form then
-            hl.dispatch(hl.dsp.focus({ window = form }))
-          end
-        end
-
-        local function show_form(name)
-          main = name
-          hl.window_rule({
-            match = { class = "^greeter-form$" },
-            monitor = name,
-            fullscreen = true,
-            stay_focused = true,
-          })
-          hl.exec_cmd("${form}")
-        end
-
-        local function sync()
-          if not started then
-            return
-          end
-          local monitors = hl.get_monitors()
-          if not main then
-            for _, m in ipairs(monitors) do
-              if primary == "" or m.name == primary then
-                show_form(m.name)
-                break
-              end
-            end
-          end
-          if main then
-            for _, m in ipairs(monitors) do
-              rain(m.name)
-            end
-          end
-          focus_form()
-        end
-
-        hl.on("window.open", function(w)
-          if w.class == "greeter-form" then
-            form = w
-            focus_form()
-          end
-        end)
-
-        -- A short delay lets a new monitor finish being set up.
-        hl.on("monitor.added", function()
-          hl.timer(sync, { timeout = 200, type = "oneshot" })
-        end)
-
-        hl.on("hyprland.start", function()
-          started = true
-          sync()
-          -- The primary is unplugged or off: don't leave the machine without a login.
-          hl.timer(function()
-            local first = hl.get_monitors()[1]
-            if not main and first then
-              show_form(first.name)
-              sync()
-            end
-          end, { timeout = 5000, type = "oneshot" })
-        end)
+        ${swaymsg} "focus output $main"
+        ${swaymsg} "for_window [app_id=\"^greeter-form\$\"] move container to output $main, fullscreen enable, focus"
+        ${kitty} --class greeter-form ${tuigreet}
+        ${swaymsg} exit
       '';
+
+      # display.monitors in Sway's words. Sway counts rotation clockwise, the other way from
+      # the Wayland numbers that display.monitors uses.
+      rotation = [
+        "normal"
+        "270"
+        "180"
+        "90"
+        "flipped"
+        "flipped-270"
+        "flipped-180"
+        "flipped-90"
+      ];
+      outputLine =
+        m:
+        lib.concatStringsSep " " (
+          [ "output ${q m.output} scale ${toString m.scale}" ]
+          ++ lib.optional (m.mode != "preferred") "mode ${m.mode}Hz"
+          ++ lib.optional (m.position != "auto") "position ${lib.replaceStrings [ "x" ] [ " " ] m.position}"
+          ++ lib.optional (m.transform != null) "transform ${lib.elemAt rotation m.transform}"
+        );
+
+      xkb = config.services.xserver.xkb;
+
+      swayConfig = pkgs.writeText "greeter-sway.conf" ''
+        xwayland disable
+        output * bg ${hash p.void} solid_color
+        ${lib.concatMapStringsSep "\n" outputLine monitors}
+
+        input type:keyboard {
+          xkb_layout ${q xkb.layout}
+          xkb_variant ${q xkb.variant}
+          xkb_options ${q xkb.options}
+        }
+
+        default_border none
+        default_floating_border none
+        focus_follows_mouse no
+        seat * hide_cursor 3000
+        no_focus [app_id="^greeter-rain-"]
+
+        exec ${start}
+      '';
+
+      sway = lib.escapeShellArgs (
+        [ (lib.getExe pkgs.sway) ]
+        # Sway refuses to start on NVIDIA's driver without this.
+        ++ lib.optional (lib.elem "nvidia" config.services.xserver.videoDrivers) "--unsupported-gpu"
+        ++ [
+          "--config"
+          swayConfig
+        ]
+      );
     in
     {
-      # Imported for display.monitors and the Hyprland package.
+      # Imported for display.monitors.
       imports = [ nixos.display ];
 
       services.greetd = {
         enable = true;
         settings.default_session = {
-          command = "${lib.getExe' config.programs.hyprland.package "start-hyprland"} -- --config ${hyprlandConfig}";
+          command = "${sway}";
           user = "greeter";
         };
       };
 
-      # Hyprland and kitty need somewhere to write.
+      # Sway and kitty need somewhere to write.
       users.users.greeter = {
         home = "/var/lib/greeter";
         createHome = true;

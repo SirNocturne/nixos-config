@@ -12,7 +12,7 @@
       options.display.hyprlandLua = lib.mkOption {
         type = lib.types.lines;
         readOnly = true;
-        description = "The monitors as Hyprland Lua, for the session and the greeter.";
+        description = "The monitors as Hyprland Lua.";
       };
 
       options.display.monitors = lib.mkOption {

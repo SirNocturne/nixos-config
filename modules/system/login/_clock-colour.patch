@@ -1,0 +1,34 @@
+diff --git a/crates/tuigreet/src/ui/mod.rs b/crates/tuigreet/src/ui/mod.rs
+index a8195da..a782dae 100644
+--- a/crates/tuigreet/src/ui/mod.rs
++++ b/crates/tuigreet/src/ui/mod.rs
+@@ -147,9 +147,11 @@ where
+     if let Some(slot) = info_top_slot {
+       if time_at_top {
+         f.render_widget(
+-          Paragraph::new(Span::from(get_time(&greeter)))
+-            .alignment(Alignment::Center)
+-            .style(theme.of(&[Themed::Time])),
++          Paragraph::new(Span::styled(
++              get_time(&greeter),
++              theme.of(&[Themed::Time]),
++            ))
++            .alignment(Alignment::Center),
+           chunks[slot],
+         );
+       }
+@@ -182,9 +184,11 @@ where
+     // Render time at bottom
+     if let Some(slot) = time_bottom_slot {
+       f.render_widget(
+-        Paragraph::new(Span::from(get_time(&greeter)))
+-          .alignment(Alignment::Center)
+-          .style(theme.of(&[Themed::Time])),
++        Paragraph::new(Span::styled(
++            get_time(&greeter),
++            theme.of(&[Themed::Time]),
++          ))
++          .alignment(Alignment::Center),
+         chunks[slot],
+       );
+     }
