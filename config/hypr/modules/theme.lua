@@ -41,6 +41,9 @@ hl.config({
     },
     dim_inactive = false,
   },
+  misc = {
+    background_color = rgba(c.void), -- what shows until the wallpaper is up
+  },
   cursor = {
     default_monitor = Hypr.primary,
   },

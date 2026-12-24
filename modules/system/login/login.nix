@@ -36,12 +36,17 @@ in
 
       sessions = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
 
-      # greetd only reads /etc/profile and ~/.profile. Start the session through the user's
-      # login shell so zsh users keep their session variables and PATH.
+      # What greetd runs after a login:
+      #  - blank the console, and send the session's banner and logs to the journal
+      #    (journalctl -t login-session), so nothing is printed while Hyprland starts;
+      #  - go through the user's login shell, because greetd only reads /etc/profile and
+      #    ~/.profile, and zsh users would lose their session variables and PATH.
       sessionWrapper = pkgs.writeShellScript "login-session" ''
+        printf '\033[2J\033[3J\033[H\033[?25l'
+        quiet=(${lib.getExe' config.systemd.package "systemd-cat"} --identifier=login-session)
         case "''${SHELL:-}" in
-          */bash | */zsh) exec "$SHELL" -l -c 'exec "$0" "$@"' "$@" ;;
-          *) exec "$@" ;;
+          */bash | */zsh) exec "''${quiet[@]}" "$SHELL" -l -c 'exec "$0" "$@"' "$@" ;;
+          *) exec "''${quiet[@]}" "$@" ;;
         esac
       '';
 

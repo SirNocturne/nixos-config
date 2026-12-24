@@ -358,11 +358,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797905655,
-        "narHash": "sha256-eCQDBQni9g0+Eys7tiqwDKpJRyDmZ0TlVQ9tKcxpXuM=",
+        "lastModified": 1797919191,
+        "narHash": "sha256-qSTydsiKzr5l8MnVYwL25k+4tmuRDnnJFXmzdUXEnXc=",
         "owner": "SirNocturne",
         "repo": "neticus-shell",
-        "rev": "7e0e5229e2904f20fbed426b89dc4be0b0cdd63b",
+        "rev": "b0a4990c22ccb2057f173751b51d2ee4c055389a",
         "type": "github"
       },
       "original": {
@@ -490,11 +490,11 @@
         "nvf": "nvf"
       },
       "locked": {
-        "lastModified": 1797915174,
-        "narHash": "sha256-lBrfbgytWrlHy38BW7+7tVAdfFQ8UEPz0EldwpCaPWk=",
+        "lastModified": 1798097971,
+        "narHash": "sha256-PZDclePVvHrz9LKNs+IPmwePXV9Zlf0I6w5ro7ZzCE4=",
         "owner": "SirNocturne",
         "repo": "neovim-nvf",
-        "rev": "0d99304532f51e03c236e941e6d86ca9b4dd15c1",
+        "rev": "2bb56c98a6a3ce1e5ba81d987cf3e214ccd91e44",
         "type": "github"
       },
       "original": {

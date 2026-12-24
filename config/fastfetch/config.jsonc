@@ -7,88 +7,101 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
+    "type": "builtin",
+    "source": "NixOS2",
     "color": {
-      "1": "red",
-      "2": "red"
+      "1": "#ff1f3a",
+      "2": "#ff1f3a",
+      "3": "#ff1f3a",
+      "4": "#ff1f3a",
+      "5": "#ff1f3a",
+      "6": "#ff1f3a"
     }
   },
   "display": {
     "separator": " ",
-    "color": "red"
+    "color": "#ff1f3a"
   },
   "modules": [
     {
       "type": "custom",
-      "key": "{#7} HARDWARE INFORMATION {#}{#31}\uE0B0",
-      "keyColor": "red"
+      "key": "{#7} HARDWARE INFORMATION {#}{##ff1f3a}\uE0B0",
+      "keyColor": "#ff1f3a"
     },
     {
       "type": "board",
       "key": "├─ MTB ",
-      "keyColor": "red"
+      "keyColor": "#ff1f3a"
     },
     {
       "type": "cpu",
       "key": "├─ CPU ",
-      "keyColor": "red"
+      "keyColor": "#ff1f3a"
     },
     {
       "type": "gpu",
       "format": "{2}",
       "key": "├─ GPU ",
-      "keyColor": "red"
+      "keyColor": "#ff1f3a"
     },
     {
       "type": "memory",
       "key": "├─ RAM ",
-      "keyColor": "red"
+      "keyColor": "#ff1f3a"
     },
     {
       "type": "display",
       "key": "└─ RES ",
-      "keyColor": "red",
+      "keyColor": "#ff1f3a",
       "compactType": "original"
     },
     "break",
     {
       "type": "custom",
-      "key": "{#7} SOFTWARE INFORMATION {#}{#36}\uE0B0",
-      "keyColor": "cyan"
+      "key": "{#7} SOFTWARE INFORMATION {#}{##00f0ff}\uE0B0",
+      "keyColor": "#00f0ff"
     },
     {
       "type": "os",
       "key": "├─ OS  ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "kernel",
       "key": "├─ KER ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "wm",
       "key": "├─ WM  ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "shell",
       "key": "├─ SH  ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "terminal",
       "key": "├─ TER ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "packages",
       "key": "├─ PKG ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     {
       "type": "uptime",
       "key": "└─ UPT ",
-      "keyColor": "cyan"
+      "keyColor": "#00f0ff",
+      "outputColor": "#80f8ff"
     },
     "break",
     {
