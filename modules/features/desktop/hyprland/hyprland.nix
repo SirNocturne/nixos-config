@@ -87,16 +87,7 @@ in
 
               "hypr-generated/10-monitors.lua".text =
                 lib.optionalString (primary != null) "Hypr.primary = ${q primary.output}\n"
-                + lib.concatMapStrings (m: ''
-                  hl.monitor({
-                    output = ${q m.output},
-                    mode = ${q m.mode},
-                    position = ${q m.position},
-                    scale = ${builtins.toJSON m.scale},${
-                      lib.optionalString (m.transform != null) "\n  transform = ${toString m.transform},"
-                    }
-                  })
-                '') monitors;
+                + osConfig.display.hyprlandLua;
 
               "hypr-generated/hyprpaper.conf".text =
                 lib.concatMapStrings (m: ''

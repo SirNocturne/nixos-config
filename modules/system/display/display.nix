@@ -9,6 +9,12 @@
       # Imported by every aspect that reads it; the key makes that harmless.
       key = "nixos.display";
 
+      options.display.hyprlandLua = lib.mkOption {
+        type = lib.types.lines;
+        readOnly = true;
+        description = "The monitors as Hyprland Lua, for the session and the greeter.";
+      };
+
       options.display.monitors = lib.mkOption {
         default = { };
         description = "Monitors, by connector name.";
@@ -61,6 +67,17 @@
           )
         );
       };
+
+      config.display.hyprlandLua = lib.concatMapStrings (m: ''
+        hl.monitor({
+          output = ${builtins.toJSON m.output},
+          mode = ${builtins.toJSON m.mode},
+          position = ${builtins.toJSON m.position},
+          scale = ${builtins.toJSON m.scale},${
+            lib.optionalString (m.transform != null) "\n  transform = ${toString m.transform},"
+          }
+        })
+      '') (lib.attrValues config.display.monitors);
 
       config.assertions = [
         {

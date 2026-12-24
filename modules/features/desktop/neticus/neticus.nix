@@ -45,7 +45,7 @@ in
         outputs = lib.mapAttrs (_: monitor: { bar = monitor.bar; }) osConfig.display.monitors;
       };
 
-      # ly starts Hyprland directly, so nothing reaches graphical-session.target and the
+      # The login screen starts Hyprland directly, so nothing reaches graphical-session.target and the
       # unit's WantedBy never fires. Hand the session's environment to systemd and start it.
       hyprland.lua.neticus = ''
         hl.on("hyprland.start", function()
