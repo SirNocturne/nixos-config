@@ -15,11 +15,13 @@ in
         workstation
         user
         systemd-boot
+        dual-boot
         luks
         graphics
         ./_hardware-configuration.nix
       ];
 
+      dualBoot.windows.efiDeviceHandle = "HD0b1";
       graphics.vendors = [ "nvidia" ];
       system.stateVersion = "26.05";
 
