@@ -163,14 +163,23 @@ in
         # The primary is unplugged or off: don't leave the machine without a login.
         ${lib.getExe pkgs.gnugrep} -qxF -- "$main" <<<"$outputs" || main=''${outputs%%$'\n'*}
 
+        # One for_window per command: swaymsg treats a comma as the end of the rule.
+        rule() {
+          local app_id=$1 command
+          shift
+          for command in "$@"; do
+            ${swaymsg} "for_window [app_id=\"^$app_id\$\"] $command"
+          done
+        }
+
         for output in $outputs; do
           [ "$output" = "$main" ] && continue
-          ${swaymsg} "for_window [app_id=\"^greeter-rain-$output\$\"] move container to output $output, fullscreen enable"
+          rule "greeter-rain-$output" "move container to output $output" "fullscreen enable"
           ${kitty} --class "greeter-rain-$output" ${rainCommand} &
         done
 
         ${swaymsg} "focus output $main"
-        ${swaymsg} "for_window [app_id=\"^greeter-form\$\"] move container to output $main, fullscreen enable, focus"
+        rule greeter-form "move container to output $main" "fullscreen enable" focus
         ${kitty} --class greeter-form ${tuigreet}
         ${swaymsg} exit
       '';
@@ -235,7 +244,9 @@ in
       services.greetd = {
         enable = true;
         settings.default_session = {
-          command = "${sway}";
+          # The console shows through for a moment once Sway lets go of the screen, so keep
+          # its messages (and kitty's) in the journal: journalctl -t greeter
+          command = "${lib.getExe' config.systemd.package "systemd-cat"} --identifier=greeter ${sway}";
           user = "greeter";
         };
       };
