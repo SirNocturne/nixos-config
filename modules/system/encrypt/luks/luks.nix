@@ -7,5 +7,9 @@
       "cryptd"
     ];
     boot.initrd.luks.devices."cryptroot".device = lib.mkDefault "/dev/disk/by-label/NIXOS_LUKS";
+
+    # Wait at the passphrase prompt for as long as it takes. With LVM inside LUKS,
+    # systemd would otherwise give up on the root device and drop to emergency mode.
+    fileSystems."/".options = [ "x-systemd.device-timeout=infinity" ];
   };
 }

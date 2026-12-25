@@ -17,6 +17,7 @@ in
         systemd-boot
         dual-boot
         luks
+        plymouth
         graphics
         ./_hardware-configuration.nix
       ];
