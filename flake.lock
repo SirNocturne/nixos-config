@@ -358,11 +358,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797919191,
-        "narHash": "sha256-qSTydsiKzr5l8MnVYwL25k+4tmuRDnnJFXmzdUXEnXc=",
+        "lastModified": 1798272135,
+        "narHash": "sha256-/GQsHNUTx1/aL6Zt7P8N0iKom2RGA31YVD9BdyTvM/M=",
         "owner": "SirNocturne",
         "repo": "neticus-shell",
-        "rev": "b0a4990c22ccb2057f173751b51d2ee4c055389a",
+        "rev": "58bb178bca7a957146291790baff23321bdf69f3",
         "type": "github"
       },
       "original": {
