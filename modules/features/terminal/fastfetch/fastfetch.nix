@@ -1,17 +1,31 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  self,
+  ...
+}:
 let
   hm = config.flake.modules.homeManager;
   p = config.theme.palette;
 
-  # The NixOS logo has six parts (the arms of the snowflake); alternate two reds.
+  # The NixOS snowflake in braille dots, coloured like the boot splash: the art marks its
+  # alternating arms $1 and $2.
   logo = [
-    p.signalDim
-    p.cyanDim
-    p.signalDim
-    p.cyanDim
-    p.signalDim
-    p.cyanDim
+    p.signal
+    p.ink
   ];
+  logoFlags = [
+    "--logo-type"
+    "file"
+    "--logo"
+    "${self}/config/fastfetch/nixos-dots.txt"
+  ]
+  ++ lib.concatLists (
+    lib.imap1 (i: hex: [
+      "--logo-color-${toString i}"
+      "#${hex}"
+    ]) logo
+  );
 in
 {
   flake.modules.homeManager.fastfetch =
@@ -23,25 +37,14 @@ in
       ...
     }:
     let
-      # Flags, so the colours follow theme.palette while config.jsonc stays live-editable.
+      # Flags, so the logo and its colours follow theme.palette while config.jsonc stays live-editable.
       # They override the file.
       fastfetch = pkgs.symlinkJoin {
         name = "fastfetch-neticus";
         paths = [ pkgs.fastfetch ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
-          wrapProgram $out/bin/fastfetch --add-flags ${
-            lib.escapeShellArg (
-              lib.escapeShellArgs (
-                lib.concatLists (
-                  lib.imap1 (i: hex: [
-                    "--logo-color-${toString i}"
-                    "#${hex}"
-                  ]) logo
-                )
-              )
-            )
-          }
+          wrapProgram $out/bin/fastfetch --add-flags ${lib.escapeShellArg (lib.escapeShellArgs logoFlags)}
         '';
         meta.mainProgram = "fastfetch";
       };

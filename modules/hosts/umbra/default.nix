@@ -25,6 +25,7 @@ in
       dualBoot.windows.efiDeviceHandle = "HD0b1";
       graphics.vendors = [ "nvidia" ];
       system.stateVersion = "26.05";
+      neticus.bootSplash.earlyKms = false;
 
       display.monitors = {
         DP-1 = {
